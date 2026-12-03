@@ -29,7 +29,24 @@ jobs:
           node-version: 24.22.3
           cache: 'npm'
 
-      - run: npm ci
+      # npm ci took about 69 s of a 2.5 min run. node_modules is restored
+      # only on an exact match of the lockfile, Node version and OS, so a hit
+      # is the tree npm ci would have produced; any lockfile change misses
+      # and runs npm ci as before.
+      - name: Restore node_modules for this exact lockfile
+        id: node-modules
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          # Dependencies only: tool caches are never carried between runs.
+          path: |
+            node_modules
+            !node_modules/.cache
+            !node_modules/.vite
+            !node_modules/.vite-temp
+          key: node-modules-${{ runner.os }}-node-24.22.3-${{ hashFiles('package-lock.json') }}
+
+      - if: steps.node-modules.outputs.cache-hit != 'true'
+        run: npm ci
 
       # "Don't trust, verify" applied to ourselves: fetch the real sources at
       # their pinned commits (all pins live in packages/quests excerpts.ts),
