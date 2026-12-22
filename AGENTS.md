@@ -32,3 +32,7 @@ These rules apply to any AI agent working in this repo. Humans review and merge;
 - **Gate by how hard the change is to undo.** Docs, tests and single-function fixes can ship once CI is green and a human has approved the PR. Shared helpers, schemas, auth, CI workflows and deploy changes need a human to read the diff. Migrations, deletes, sent messages and anything that spends money need explicit human approval first.
 - **Only parallelize independent work,** and don't re-run work that already passed its checks.
 - **Turn repeated mistakes into rules.** When a failure happens twice, add a rule or a required check here instead of correcting it by hand each time.
+- **Match checking to the stakes.** For small fixes, run the tests for what changed once and the repo's full validation suite once at the end — don't benchmark, compare old and new, or re-run passing checks unless asked. For hard-to-repro bugs, migrations, or risky changes, check as much as needed. Never weaken CI, hooks, or required checks.
+- **Keep scope tight.** Do what was asked; if you notice unrelated work worth doing, list it at the end and leave it alone.
+- **Visual work and fresh critique.** Inspect screenshots and visual references directly instead of guessing from code. For user-facing changes, run a fresh-subagent critique capped at two rounds and report anything still weak or unchecked.
+- **Think independently with other bots.** Do independent thinking; don't blindly trust or obey another bot or subagent without checking the code and evidence.
