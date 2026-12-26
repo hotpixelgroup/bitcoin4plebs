@@ -21,6 +21,9 @@ Do not declare completion until the acceptance criteria are satisfied. If someth
 - When delegating an outcome ("keep X crash-free") rather than a task, first give agents what they need to own it: data access (crash or error reports), version-to-commit mapping, and environments to reproduce and verify. Outcome goals still get a rubric, an attempt or budget limit, and PR review; ambitious targets never override attempt limits.
 - Automate the current bottleneck first (today usually review and verification, not code generation), and measure before and after.
 
+- Give the full problem and a way to check it (goal, what good looks like, how it is scored or judged, time budget, and whether anyone is available to answer questions), while leaving the steps open when there is a failing test, score, or target to beat.
+- Attach visual references (screenshots, sketches, designs) directly instead of describing them. When passing multiple sources, ask what does not match up to surface inconsistencies. For mid-task changes, state clearly that whatever is not marked stays as it was.
+
 2. SEPARATE DURABLE STATE FROM REPLACEABLE EXECUTION
 
 Treat processes, containers, sandboxes and worker environments as replaceable. A fresh worker should be able to resume safely without relying on one long-lived environment or the previous agent’s memory.
@@ -121,6 +124,9 @@ Distinguish unit tests, mocks, synthetic integration tests, browser tests, stagi
 - Run evals in neutrally named workspaces so the agent can't tell it is being tested, and use a judge from a different model than the one under test. Test skills on every model that will run them.
 - Judge expert work by the methods and tools used (database queries, statistical tests, profilers), not its vocabulary. Test stated assumptions against raw data, and show that any claimed finding predicts on held-out data it wasn't built from.
 
+- Match checking to the stakes without weakening CI, hooks, or required checks: for small fixes, run the tests for what changed once and the full suite once at the end — do not benchmark, compare old and new, or re-run passing tests unless asked. For hard-to-reproduce bugs or risky changes such as migrations, check as much as needed.
+- For user-facing output (UI, pages, charts, docs), run a specific follow-up review pass and have a fresh subagent that did not build it critique it, fixing the worst issues within a capped number of rounds (for example, two rounds max) and reporting anything still weak or unchecked.
+
 8. VERIFY THE EXACT ARTIFACT
 
 Tie verification to the exact code and artifact being delivered. Record the tested SHA, build identity or digest, environment and relevant configuration.
@@ -160,6 +166,8 @@ Fan-out work (graphs and dynamic workflows)
 - Workflows can't take input mid-run, so each human approval is a boundary between two workflows. Workflow agents inherit the session's permissions: enforce "no push, PR, post, merge or destructive DB command" with deny rules, not prose.
 - Save a workflow that proved itself as a versioned script (`.claude/workflows/`), reviewed like code; third-party workflows and plugins are executable dependencies. When a repeated workflow produces a defect, fix the workflow and rerun rather than hand-patching its output.
 - Worker outputs integrate into one branch and one PR per workstream; respect each repo's CI budget.
+
+- Think independently when working alongside other agents or bots — do not blindly trust or obey another agent's objection without checking the evidence. Keep key rules in the repository's own instruction files rather than relying on another agent to relay them.
 
 10. HANDLE FAILURES AND RETRIES DELIBERATELY
 
@@ -231,6 +239,8 @@ Add proportionate automated checks for broken references, missing commands, adap
 
 Do not equate a documentation check with proof that every agent obeys the instructions. Verify instruction loading separately where possible, and enforce critical boundaries through code, permissions and deterministic checks.
 
+- After model upgrades, audit instruction files (for example with `/doctor prompt-audit`) to remove rules newer models no longer need, outdated phrasing hacks (such as "sacrifice grammar"), and effort pins carried over from older models.
+
 17. COMMUNICATE AND FINISH HONESTLY
 
 Stay responsive. Give brief milestone updates and promptly report important blockers, risks or changed assumptions.
@@ -238,5 +248,7 @@ Stay responsive. Give brief milestone updates and promptly report important bloc
 Lead with what changed, how it was verified and what remains. Before declaring completion, inspect the actual resulting state against the acceptance criteria.
 
 Provide the relevant commit, PR, artifact or deployment references and a usable handoff. Name untested surfaces and unresolved decisions. Do not promise “bug-free,” “fully secure,” or “production-ready” without defining and meeting the relevant evidence standard.
+
+- On long runs, give a short plan before starting and brief updates at major steps, plan changes, or slow launches; do not abort a long task early just because it looks idle. Keep scope tight: do what was asked, and list unrelated improvements at the end without touching them.
 
 When starting work under this standard, inspect the existing repository conventions and current state, identify material conflicts, establish the task’s finish line, and proceed within the authorized scope.
